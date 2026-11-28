@@ -32,6 +32,8 @@ vector({ from: state.a, to: vec.add(state.a, state.b), label: 'b', labelAt: 'rig
 		const dir: Vec2 = vec.equals(d, [0, 0]) ? [0, 1] : d;
 		const at = labelAt === 'tip' ? to : vec.midpoint(from, to);
 		const away = labelAt === 'tip' ? dir : labelAt === 'left' ? vec.perp(dir) : vec.neg(vec.perp(dir));
+		// a label beside a steep arrow starts at the gap, so long labels don't run back over the arrow
+		const anchor = labelAt === 'tip' ? 'middle' : away[0] > 0.5 ? 'start' : away[0] < -0.5 ? 'end' : 'middle';
 		return group(
 			[
 				arrow({ from, to }),
@@ -40,6 +42,7 @@ vector({ from: state.a, to: vec.add(state.a, state.b), label: 'b', labelAt: 'rig
 						text: label,
 						at,
 						offset: vec.scale(away, labelAt === 'tip' ? labelGap : labelGap * 0.75),
+						anchor,
 						fontFamily: 'serif',
 						fontStyle: 'italic'
 					})

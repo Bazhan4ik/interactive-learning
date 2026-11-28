@@ -37,9 +37,11 @@
 		children?: Snippet<[SceneSnapshot]>;
 		/** Called whenever the learner changes the state (dragging, reset). */
 		onstatechange?: (state: SceneState) => void;
+		/** State to start from instead of the scene's own, e.g. to restore what the learner dragged. Reset still goes back to the scene's. */
+		initialState?: SceneState;
 	}
 
-	let { scene, label = 'Interactive diagram', controls = true, interactive = true, children, onstatechange }: Props = $props();
+	let { scene, label = 'Interactive diagram', controls = true, interactive = true, children, onstatechange, initialState }: Props = $props();
 
 	// The view is bound to the scene it was created with (see header comment).
 	const boundScene = untrack(() => scene);
@@ -47,7 +49,7 @@
 	const cloneInitial = () => structuredClone(boundScene.initialState) as SceneState;
 
 	// Scene state is immutable data: replace it, never mutate it (hence `.raw`).
-	let sceneState = $state.raw(cloneInitial());
+	let sceneState = $state.raw(untrack(() => initialState) ?? cloneInitial());
 
 	const result = $derived.by((): { frame: Frame | null; error: unknown } => {
 		try {

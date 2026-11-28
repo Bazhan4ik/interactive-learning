@@ -51,13 +51,18 @@ Rules:
   live values (`a + b = (4, 3)`).
 - The text should refer to what the scene shows ("drag the tip of $\mathbf{a}$"),
   using the same names and colours.
-- Markdown: paragraphs, `**bold**`, `*italic*`, `### headings`, lists, `code`,
-  links. Raw HTML is shown as text.
+- Markdown: paragraphs, `**bold**`, `*italic*`, `### headings`, lists,
+  tables, `code`, fenced code blocks, links. Raw HTML is shown as text.
 
 ## Math (LaTeX)
 
 **Every formula, equation, variable and vector name is LaTeX**, rendered by
 KaTeX — never Unicode look-alikes like `√`, `²` or `aₓ`.
+
+Code is the exception: program text (Racket, λ-terms) goes in backticks or
+fenced blocks, so it looks like the monospace code in the scenes. In quiz
+strings with backticks use plain quotes, not `String.raw` (its backticks
+can't be escaped).
 
 - Inline: `$|\mathbf{v}| = \sqrt{x^2 + y^2}$`. No space just inside the
   dollars (`$x$`, not `$ x $`). Keep inline formulas short; they don't wrap.
@@ -116,9 +121,26 @@ quiz: [
   whether the current answer is right (no colour change, no live value of
   the quantity being asked about).
 - Any question can also show a diagram with `scene` (for `choice` and
-  `number` it's just for reference). Otherwise the section's scene stays visible.
+  `number` it's just for reference). It replaces the section's scene while
+  the quiz is on screen; while the learner reads the text above, the
+  section's scene stays visible.
 - Results (every attempt, reveals) are tracked per session and can be turned
   into a JSON report for an LLM with `buildQuizReport` (`src/lib/lesson/quiz/report.ts`).
+
+## Lessons from a problem
+
+When the learner brings a problem to solve (homework, an exam question)
+instead of lecture notes, teach what the problem needs, not the problem:
+
+1. Solve it yourself first, completely.
+2. List the ideas the solution uses (often 5–7). Each becomes a section,
+   in the order the solution needs them.
+3. Teach them with a worked example of a **variant** (a specific case,
+   other numbers), and practise on another variant in the quizzes. Leave
+   the problem's own general results for the learner to derive.
+4. End with a section that maps the tools onto the problem's parts and
+   shows how to answer its kinds of questions ("for what β is it
+   largest?", "explain physically").
 
 # Writing scenes
 
@@ -223,6 +245,30 @@ compare with a tolerance. `src/examples/function-minimum.scene.ts` shows a
 - Objects (`#library`): see the library catalogue (`describeLibrary()`),
   or the `examples/library-gallery` scene.
 - Colours: `colors.blue | red | green | yellow | orange | purple | teal | pink | foreground | muted | faint`.
+
+## Topics with little geometry
+
+Algebra, proofs and methods still get a diagram:
+
+- **Box-and-arrow diagrams** (`box`, `connector`): a proof as two chains that
+  meet in one box, a method as boxes that split and merge, with the reason for
+  each step on its arrow. Reveal the steps one by one with a timeline.
+- **Equations as curves**: an equation in two real unknowns is a curve, and
+  solutions of a system are where the curves meet.
+- **Values as points**: complex numbers live in the `complexPlane`, and
+  operations become moves (conjugate = reflection).
+- **Programs as trees and traces**: a program is its syntax tree (`tree`,
+  `lambdaTree`), and running it is a column of steps (`lambdaTrace`) walked
+  with a step slider. Pickers switch between examples that behave
+  differently (two strategies side by side, a case that loops).
+- **Compute, don't type in results**: let the scene work out what it shows
+  (`lambda.reduce`, a truth table from real reductions), so learners can
+  try their own inputs and the numbers are always right. Grade scene
+  questions the same way, so every correct answer counts.
+
+Scene text is plain Unicode, not LaTeX: use `x²`, `√3`, `z̄` (`'z̄'`),
+and avoid a bar over several characters, which doesn't render. For
+subscripts Unicode doesn't have (`v_f`, `t_c`, `I_{CM}`) use `label`.
 
 ## Style
 

@@ -1,7 +1,7 @@
 <!--
 	One section of a lesson: explanation and quiz on the left, a diagram on the
-	right. The diagram is the current question's scene if it has one, otherwise
-	the section's scene.
+	right. The diagram is the section's scene, or the current question's scene
+	while the quiz is on screen.
 
 	The page scrolls as a whole: the text column flows, the diagram column is
 	sticky so the diagram stays on screen while the text moves.
@@ -13,6 +13,7 @@
 <script lang="ts">
 	import type { AnyScene, SceneState } from '#engine';
 	import { SceneView } from '#engine/svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import type { Lesson, Section } from './lesson';
 	import { renderMarkdown } from './markdown';
 	import './prose.css';
@@ -39,12 +40,24 @@
 	const next: Section | undefined = $derived(lesson.sections[number]);
 
 	let questionIndex = $state(0);
-	const shownScene = $derived(section.quiz[questionIndex]?.scene ?? section.scene);
 
-	// Latest state of the diagram, remembered per scene so switching questions
-	// never hands one scene's state to another scene's question.
-	let live = $state.raw<{ scene: AnyScene; state: SceneState } | null>(null);
-	const liveState = $derived(live && live.scene === shownScene ? live.state : null);
+	// A question's own diagram replaces the section's only while the learner is
+	// at the quiz (it is in the upper three quarters of the screen), so the
+	// section's diagram stays up while they read the text above it.
+	let quizOnScreen = $state(false);
+	function watchQuiz(element: HTMLElement) {
+		const observer = new IntersectionObserver(([entry]) => (quizOnScreen = entry.isIntersecting), { rootMargin: '0px 0px -25% 0px' });
+		observer.observe(element);
+		return () => observer.disconnect();
+	}
+
+	const questionScene = $derived(section.quiz[questionIndex]?.scene);
+	const shownScene = $derived(questionScene && (quizOnScreen || !section.scene) ? questionScene : section.scene);
+
+	// What the learner did in each diagram, so switching between diagrams
+	// (questions, scrolling) restores it and grading sees what is on screen.
+	const states = new SvelteMap<AnyScene, SceneState>();
+	const liveState = $derived(shownScene ? (states.get(shownScene) ?? null) : null);
 
 	const score = $derived(next ? null : buildQuizReport(lesson, results.forLesson(lessonId)).summary);
 </script>
@@ -64,7 +77,9 @@
 		{/if}
 
 		{#if section.quiz.length > 0}
-			<Quiz {lessonId} questions={section.quiz} bind:index={questionIndex} sceneState={liveState} />
+			<div {@attach watchQuiz}>
+				<Quiz {lessonId} questions={section.quiz} bind:index={questionIndex} sceneState={liveState} />
+			</div>
 		{/if}
 
 		<nav class="pager" aria-label="Section navigation">
@@ -97,7 +112,12 @@
 			{#key shownScene}
 				<!-- --aspect lets CSS fit the diagram to the column's width *and* height -->
 				<div class="scene" style:--aspect={shownScene.size[0] / shownScene.size[1]}>
-					<SceneView scene={shownScene} label={section.title} onstatechange={(state) => (live = { scene: shownScene!, state })} />
+					<SceneView
+						scene={shownScene}
+						label={section.title}
+						initialState={states.get(shownScene)}
+						onstatechange={(state) => states.set(shownScene!, state)}
+					/>
 				</div>
 			{/key}
 		{/if}

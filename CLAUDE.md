@@ -4,14 +4,16 @@ Web app for interactive learning: a user describes what they want to learn,
 an LLM writes a lesson plan and lessons **as code**, and the code renders
 interactive diagrams. A lesson is a topic split into sections; each section is
 markdown + LaTeX text (left), an optional scene (right) and an optional quiz.
-`/` plays lessons, `/dev` is the engine test bench.
+`/` plays lessons, `/dev` is the engine test bench, `/mcp` is an MCP server
+that lets Claude show scenes inline in a chat. Deployed on Vercel.
 
 ## Commands
 
 Requires Node ≥ 22.17 (`nvm use`, see `.nvmrc`).
 
-- `npm run dev` — dev server; lessons at `/`, engine test bench at `/dev`
-- `npm test` — vitest (engine units, library contracts, every scene and lesson)
+- `npm run dev` — dev server; lessons at `/`, engine test bench at `/dev`, MCP test host at `/dev/mcp`
+- `npm test` — vitest (engine units, library contracts, every scene and lesson, MCP server)
+- `npm run build:mcp` — bundles the MCP view and sandbox (run by `dev`, `build` and `test`)
 - `npm run check` — svelte-check / TypeScript
 
 ## Layout
@@ -24,11 +26,14 @@ Requires Node ≥ 22.17 (`nvm use`, see `.nvmrc`).
 | `src/lessons/<id>/`     | generated lessons: `lesson.ts` + `N-name.md` + `N-name.scene.ts` | generated; git-ignored |
 | `src/examples/`         | engine showcase scenes (`*.scene.ts`), reference for authors     |                        |
 | `src/examples/lessons/` | example lessons (id `examples/<name>`), reference for authors    | committed              |
-| `src/lib/dev/`          | helpers for the `/dev` page                                      |                        |
-| `src/routes/`           | `/` lesson player, `/dev` test bench                             |                        |
+| `src/lib/mcp/`          | MCP server: scenes in Claude chats (`/mcp`)                      |                        |
+| `src/lib/dev/`          | helpers for the `/dev` pages                                     |                        |
+| `src/routes/`           | `/` lesson player, `/dev` test bench, `/mcp` endpoint            |                        |
 
-Read `src/lib/engine/README.md`, `src/lib/library/README.md` and
-`src/lessons/README.md` before working in those areas.
+Read `src/lib/engine/README.md`, `src/lib/library/README.md`,
+`src/lessons/README.md` and `src/lib/mcp/README.md` before working in those
+areas. The MCP guide Claude reads is built from the lessons README, the
+engine source and the library catalogue, so keep those accurate.
 
 ## Dependency direction
 

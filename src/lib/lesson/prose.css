@@ -50,6 +50,24 @@
 	background: #242424;
 }
 
+.prose td code {
+	white-space: nowrap;
+}
+
+.prose pre {
+	margin: 0 0 1.1em;
+	padding: 0.75em 1em;
+	border-radius: 6px;
+	background: #242424;
+	overflow-x: auto;
+	line-height: 1.5;
+}
+
+.prose pre code {
+	padding: 0;
+	background: none;
+}
+
 .prose blockquote {
 	margin: 0 0 1em;
 	padding-left: 1em;

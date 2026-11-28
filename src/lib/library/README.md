@@ -7,7 +7,7 @@ stays short: `spring({ from, to, coils: 10 })` instead of drawing coils by hand.
 ## Adding an object
 
 1. Create `src/lib/library/<category>/<name>.ts` (category = folder, e.g.
-   `math`, `physics`, `chemistry`, `ui`). Import only from `#engine` (and
+   `math`, `physics`, `cs`, `diagram`, `ui`). Import only from `#engine` (and
    other library files when composing).
 2. Export it from `index.ts`.
 3. Run `npm test`. The contract tests in `library.test.ts` check it
