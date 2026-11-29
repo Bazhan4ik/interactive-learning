@@ -1,66 +1,68 @@
 <!--
-	/ — the lesson player. The URL (`?lesson=<id>&section=<n>`) is the state:
-	the header picks a lesson, the lesson view and ←/→ keys move between sections.
+	/ — the scene player. The URL (`?scene=<id>`) is the state: the header
+	picks a scene, the pager and ←/→ keys move between scenes.
 -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import LessonView from '#lib/lesson/LessonView.svelte';
+	import ScenePage from '#lib/scenes/ScenePage.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	const href = (lesson: string, section = 1) => `?lesson=${encodeURIComponent(lesson)}&section=${section}`;
+	const href = (id: string) => `?scene=${encodeURIComponent(id)}`;
 
-	const lesson = $derived(data.current?.lesson ?? null);
-	const title = $derived(lesson ? `${lesson.sections[data.section - 1].title} · ${lesson.title}` : 'learn');
+	const scene = $derived(data.current?.scene ?? null);
+	const index = $derived(data.scenes.findIndex((s) => s.id === data.id));
+	const link = (i: number) => {
+		const s = data.scenes[i];
+		return s && { title: s.title, href: href(s.id) };
+	};
 
 	function isTyping(target: EventTarget | null) {
 		return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName));
 	}
 
 	function onkeydown(e: KeyboardEvent) {
-		// Handles consume arrow keys themselves (and call preventDefault).
-		if (!lesson || !data.id || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
+		if (index < 0 || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || isTyping(e.target)) return;
 		const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-		const target = data.section + step;
-		if (step === 0 || target < 1 || target > lesson.sections.length) return;
+		const target = data.scenes[index + step];
+		if (step === 0 || !target) return;
 		e.preventDefault();
-		goto(href(data.id, target));
+		goto(href(target.id));
 	}
 </script>
 
 <svelte:head>
-	<title>{title}</title>
+	<title>{scene ? scene.title : 'video engine'}</title>
 </svelte:head>
 
 <svelte:window {onkeydown} />
 
 <div class="app">
 	<header>
-		{#if data.lessons.length > 0}
-			<select value={data.id} onchange={(e) => goto(href(e.currentTarget.value))} aria-label="Lesson">
-				{#each data.lessons as l (l.id)}
-					<option value={l.id}>{l.title}</option>
+		{#if data.scenes.length > 0}
+			<select value={data.id} onchange={(e) => goto(href(e.currentTarget.value))} aria-label="Scene">
+				{#each data.scenes as s (s.id)}
+					<option value={s.id}>{s.title}</option>
 				{/each}
 			</select>
 		{/if}
 	</header>
 
 	<main>
-		{#if lesson && data.id}
-			{@const id = data.id}
-			{#key `${id}:${data.section}`}
-				<LessonView lessonId={id} {lesson} section={data.section} hrefFor={(n) => href(id, n)} />
+		{#if scene && data.id}
+			{#key data.id}
+				<ScenePage {scene} number={index + 1} count={data.scenes.length} prev={link(index - 1)} next={link(index + 1)} />
 			{/key}
 		{:else if data.current}
 			<div class="message error" role="alert">
-				<strong>This lesson failed to load.</strong>
+				<strong>This scene failed to load.</strong>
 				<pre>{data.current.error instanceof Error ? data.current.error.message : String(data.current.error)}</pre>
 			</div>
 		{:else if data.id}
-			<p class="message">There is no lesson called “{data.id}”.</p>
+			<p class="message">There is no scene called “{data.id}”.</p>
 		{:else}
-			<p class="message">No lessons yet. Add one in <code>src/lessons/</code>.</p>
+			<p class="message">No scenes yet. Add one in <code>src/scenes/</code>.</p>
 		{/if}
 	</main>
 </div>

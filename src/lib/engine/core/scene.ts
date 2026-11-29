@@ -1,5 +1,5 @@
 /**
- * Scenes: the unit a lesson author (usually an LLM) writes.
+ * Scenes: the unit a scene author (usually an LLM) writes: a video or a diagram.
  *
  * A scene is DECLARATIVE: `draw(ctx)` is a pure function of the current
  * interactive `state` and time `t`. There are no updaters or mutable objects:
@@ -41,7 +41,7 @@ export interface DrawContext<S extends SceneState> {
 
 /**
  * A scene has no title or description: scene files document themselves in a
- * header comment, and all learner-facing text lives in the lesson.
+ * header comment, and all prose lives in the app-level scene (`src/lib/scenes/`).
  */
 export interface SceneDefinition<S extends SceneState = SceneState> {
 	/** Logical size in px; the output scales to any size. Default `[800, 450]`. */
@@ -81,7 +81,7 @@ export interface Scene<S extends SceneState = SceneState> {
 /**
  * A scene of any state shape. `Scene<{ a: Vec2 }>` is not assignable to
  * `Scene<SceneState>` (its `checks` accept only its own state), so code that
- * just holds or displays scenes — views, lessons — uses this.
+ * just holds or displays scenes — views, the app — uses this.
  */
 export type AnyScene = Scene<any>;
 

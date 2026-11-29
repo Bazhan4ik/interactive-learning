@@ -1,5 +1,5 @@
 {
-	"name": "learn",
+	"name": "video-engine",
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
@@ -9,17 +9,16 @@
 		"#engine/svelte": "./src/lib/engine/render/svelte/index.ts",
 		"#library": "./src/lib/library/index.ts",
 		"#library/catalog": "./src/lib/library/catalog.ts",
-		"#lesson": "./src/lib/lesson/index.ts"
+		"#scenes": "./src/lib/scenes/index.ts"
 	},
 	"scripts": {
-		"dev": "npm run build:mcp && vite dev",
-		"build": "npm run build:mcp && vite build",
-		"build:mcp": "svelte-kit sync && vite build -c vite.mcp.config.ts --mode view --logLevel warn && vite build -c vite.mcp.config.ts --mode sandbox --logLevel warn",
+		"dev": "vite dev",
+		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"test": "npm run build:mcp && vitest run",
+		"test": "vitest run",
 		"test:watch": "vitest"
 	},
 	"devDependencies": {
@@ -30,21 +29,13 @@
 		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vite": "^8.3.8",
-		"vite-plugin-singlefile": "^2.3.4",
 		"vitest": "^5.1.2"
 	},
 	"engines": {
 		"node": ">=22.17"
 	},
 	"dependencies": {
-		"@jitl/quickjs-singlefile-cjs-release-sync": "^0.32.0",
-		"@modelcontextprotocol/ext-apps": "^2.0.4",
-		"@modelcontextprotocol/server": "^2.4.0",
 		"katex": "^0.19.1",
-		"marked": "^18.3.0",
-		"quickjs-emscripten-core": "^0.32.0",
-		"sucrase": "^3.35.1",
-		"sval": "^0.6.12",
-		"zod": "^4.6.7"
+		"marked": "^18.3.0"
 	}
 }

@@ -1,6 +1,6 @@
 /**
  * Discovers every scene file (`*.scene.ts`) for the /dev page: engine examples
- * and example lessons in `src/examples/`, generated lessons in `src/lessons/`.
+ * and example scenes in `src/examples/`, generated scenes in `src/scenes/`.
  *
  * Modules are loaded lazily and individually, so one broken scene file
  * (syntax error, bad `defineScene` call) only breaks itself, not the page.
@@ -8,8 +8,8 @@
 import type { AnyScene } from '#engine';
 
 // import.meta.glob only accepts inline literals, so the patterns are repeated.
-const modules = import.meta.glob<{ default?: unknown }>(['/src/examples/**/*.scene.ts', '/src/lessons/**/*.scene.ts']);
-const sources = import.meta.glob<string>(['/src/examples/**/*.scene.ts', '/src/lessons/**/*.scene.ts'], {
+const modules = import.meta.glob<{ default?: unknown }>(['/src/examples/**/*.scene.ts', '/src/scenes/**/*.scene.ts']);
+const sources = import.meta.glob<string>(['/src/examples/**/*.scene.ts', '/src/scenes/**/*.scene.ts'], {
 	query: '?raw',
 	import: 'default'
 });

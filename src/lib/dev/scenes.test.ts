@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { loadScene, sceneIds } from './scenes';
 
 describe('dev scene registry', () => {
-	it('finds example scenes and example lesson scenes', () => {
+	it('finds example scenes and the videos of example scenes', () => {
 		expect(sceneIds).toContain('examples/shapes');
-		expect(sceneIds.some((id) => id.startsWith('examples/lessons/'))).toBe(true);
+		expect(sceneIds.some((id) => id.startsWith('examples/scenes/'))).toBe(true);
 	});
 
 	it('loads a scene with its source', async () => {

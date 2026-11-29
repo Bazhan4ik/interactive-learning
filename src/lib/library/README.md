@@ -1,13 +1,13 @@
 # Library
 
-Higher-level objects for lessons (`spring`, `axes`, `vector`, ...). Each one
-is a function `params => Node` built from engine primitives, so lesson code
+Higher-level objects for videos and diagrams (`stickFigure`, `phone`, `axes`, ...).
+Each one is a function `params => Node` built from engine primitives, so scene code
 stays short: `spring({ from, to, coils: 10 })` instead of drawing coils by hand.
 
 ## Adding an object
 
 1. Create `src/lib/library/<category>/<name>.ts` (category = folder, e.g.
-   `math`, `physics`, `cs`, `diagram`, `ui`). Import only from `#engine` (and
+   `character`, `device`, `math`, `physics`, `cs`, `diagram`, `ui`). Import only from `#engine` (and
    other library files when composing).
 2. Export it from `index.ts`.
 3. Run `npm test`. The contract tests in `library.test.ts` check it
@@ -28,7 +28,7 @@ export const pulley = defineObject<PulleyParams>(
 		name: 'pulley', // must equal the export name
 		category: 'physics', // must equal the folder
 		description: 'A fixed pulley wheel with an axle. Use for rope-and-mass problems.',
-		usage: `pulley({ center: [0, 2], radius: 0.5 })`, // shown to the lesson-writing LLM
+		usage: `pulley({ center: [0, 2], radius: 0.5 })`, // shown to the scene-writing LLM
 		example: (pulley) => pulley({ center: [0, 0] }) // rendered by tests and the gallery
 	},
 	({ center, radius = 0.5, color = colors.foreground }) =>

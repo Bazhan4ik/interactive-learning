@@ -1,6 +1,6 @@
 # Engine
 
-A small, manim-inspired engine for **interactive** lesson diagrams. Scenes are
+A small, manim-inspired engine for animated videos and interactive diagrams. Scenes are
 code; the engine turns them into frames that can be rendered as a live
 interactive SVG, a static SVG string, or a PNG.
 
@@ -63,13 +63,13 @@ so px values look the same everywhere.
 
 ## Rules
 
-- `index.ts` is the public API (`#engine`). Lessons and the library import
+- `index.ts` is the public API (`#engine`). Scenes and the library import
   only from there. Svelte views are in `#engine/svelte`.
-- The engine never imports from the library or lessons.
+- The engine never imports from the library or scenes.
 - Everything except `render/svelte` and `render/canvas.ts` is DOM-free and
   runs in Node (tests run there).
 - Errors should say *where* and *how to fix*: scene errors are `SceneError`s
   tagged with the phase (`define`/`draw`/`compile`/`checks`); the loader
   knows which file they came from.
-- Scenes carry no title or description: all learner-facing text belongs to
-  the lesson (`src/lib/lesson/`).
+- Engine scenes carry no title or description: all prose belongs to the
+  app-level scene that shows them (`src/lib/scenes/`).

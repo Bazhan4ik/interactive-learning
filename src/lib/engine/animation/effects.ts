@@ -131,3 +131,21 @@ export function stagger(p: number, index: number, count: number, overlap = 0.5):
 	const start = index * span * (1 - o);
 	return clamp((p - start) / span, 0, 1);
 }
+
+/**
+ * Type text out character by character: `p = 0.5` shows the first half of
+ * every text in `node`. Also works on a plain string, e.g. for a library
+ * object that takes text as a param: `chatScreen({ draft: typewrite('Hi!', p) })`.
+ */
+export function typewrite(text: string, p: number): string;
+export function typewrite(node: Node, p: number): Node | null;
+export function typewrite(x: string | Node, p: number): string | Node | null {
+	const cut = (s: string) => {
+		const chars = [...s];
+		return chars.slice(0, Math.round(clamp(p, 0, 1) * chars.length)).join('');
+	};
+	if (typeof x === 'string') return cut(x);
+	if (p <= 0) return null;
+	if (p >= 1) return x;
+	return mapTree(x, (n) => (n.kind === 'text' ? { ...n, text: cut(n.text) } : n));
+}

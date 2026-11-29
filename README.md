@@ -1,15 +1,16 @@
-# learn
+# video engine
 
-Interactive learning, generated: describe what you want to learn, and an LLM
-writes lessons as code that render into interactive diagrams.
+Generated videos: an LLM writes short videos as code (shapes, text,
+characters, transitions), and the engine animates them in the browser. Each
+scene is a video with text next to it.
 
 ```sh
 nvm use        # Node >= 22.17
 npm install
-npm run dev    # then open http://localhost:5173/dev
+npm run dev    # then open http://localhost:5173
 npm test
 ```
 
 - Engine architecture: [`src/lib/engine/README.md`](src/lib/engine/README.md)
 - Adding library objects: [`src/lib/library/README.md`](src/lib/library/README.md)
-- Writing scenes: [`src/lessons/README.md`](src/lessons/README.md)
+- Making scenes and writing videos: [`src/scenes/README.md`](src/scenes/README.md)

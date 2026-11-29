@@ -41,7 +41,7 @@ export { translate, rotate, scale, withOpacity, withStyle, nodeBounds, boundsCen
 export type { Child, Constraint, Node, NodeKind, PathNode, TextNode, MarkerNode, GroupNode, HandleNode, TipKind } from './nodes/types';
 
 // Animation
-export { create, uncreate, fadeIn, fadeOut, grow, morph, stagger } from './animation/effects';
+export { create, uncreate, fadeIn, fadeOut, grow, morph, stagger, typewrite } from './animation/effects';
 export { easings } from './animation/easing';
 export type { Easing, EasingFn, EasingName } from './animation/easing';
 export type { TimelineSpec, PhaseSpec, Timeline } from './animation/timeline';

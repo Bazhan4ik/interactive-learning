@@ -23,9 +23,6 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Generated lessons stay local; example lessons live in src/examples/lessons/
-/src/lessons/*
-!/src/lessons/README.md
-
-# Bundles served by the MCP server, built by `npm run build:mcp`
-/src/lib/mcp/generated
+# Generated scenes stay local; example scenes live in src/examples/scenes/
+/src/scenes/*
+!/src/scenes/README.md

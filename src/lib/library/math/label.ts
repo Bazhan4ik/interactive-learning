@@ -55,6 +55,10 @@ function charWidth(c: string, family: FontFamily): number {
 	return family === 'serif' ? 0.5 : 0.56;
 }
 
+/** Estimated width in px of one line of `text` (text is not measured, so this is approximate). */
+export const estimateTextWidth = (text: string, fontSize: number, family: FontFamily = 'sans'): number =>
+	[...text].reduce((w, c) => w + charWidth(c, family) * fontSize, 0);
+
 const SMALL = 0.7;
 
 export const label = defineObject<LabelParams>(
@@ -70,7 +74,7 @@ label({ text: 'v_i', at: tip, offset: [10, 10], fontFamily: 'serif', fontStyle: 
 	({ text: src, at, anchor = 'middle', offset = [0, 0], fontSize = 18, fontFamily = 'sans', baseline = 'alphabetic', color = colors.foreground }) => {
 		const parts = runs(src).map((r) => {
 			const size = r.shift === 'none' ? fontSize : fontSize * SMALL;
-			const width = [...r.text].reduce((w, c) => w + charWidth(c, fontFamily) * size, 0);
+			const width = estimateTextWidth(r.text, size, fontFamily);
 			return { ...r, size, width };
 		});
 		const total = parts.reduce((w, p) => w + p.width, 0);

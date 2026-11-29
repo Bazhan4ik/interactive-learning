@@ -1,6 +1,6 @@
 /**
  * Default visual theme. Colours are tuned for a dark background; scene code
- * should use these names (`colors.blue`) rather than raw hex values so lessons
+ * should use these names (`colors.blue`) rather than raw hex values so scenes
  * look consistent and can be re-themed later.
  */
 
