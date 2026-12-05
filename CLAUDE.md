@@ -5,7 +5,9 @@ an LLM writes a lesson plan and lessons **as code**, and the code renders
 interactive diagrams. A lesson is a topic split into sections; each section is
 markdown + LaTeX text (left), an optional scene (right) and an optional quiz.
 `/` plays lessons, `/dev` is the engine test bench, `/mcp` is an MCP server
-that lets Claude show scenes inline in a chat. Deployed on Vercel.
+that lets Claude show scenes inline in a chat. Deployed on Vercel; generated
+lessons aren't deployed, so in Chrome `/` can open a local lessons folder and
+compile and run it in the browser (`src/lib/lesson/local/`).
 
 ## Commands
 
