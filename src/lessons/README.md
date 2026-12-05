@@ -41,8 +41,8 @@ export default defineLesson({
 
 Rules:
 
-- The folder name is the lesson id (`/?lesson=<id>`); an example lesson's id
-  has the `examples/` prefix (`/?lesson=examples/intro-to-vectors`).
+- The folder name is the lesson id (`/learn/<id>`); an example lesson's id
+  has the `examples/` prefix (`/learn/examples/intro-to-vectors`).
 - Number files by section (`2-addition.md`, `2-addition.scene.ts`). Every
   `.md` and `.scene.ts` in the folder must be used by a section or question
   (tests check).
@@ -281,5 +281,5 @@ groups. `strokeWidth`, `fontSize` and `dash` are in px.
 
 `npm test` renders every scene at several times, checks handles and state
 (`src/scenes.test.ts`), and checks each lesson's structure
-(`src/lessons.test.ts`). Open `/?lesson=<id>` to see the lesson, or
+(`src/lessons.test.ts`). Open `/learn/<id>` to see the lesson, or
 `/dev?scene=lessons/<id>/<file>` to see a scene next to its source.

@@ -18,3 +18,33 @@ body {
 *::after {
 	box-sizing: border-box;
 }
+
+/* Buttons (and links that look like one) of the app's pages. */
+.button {
+	display: inline-block;
+	padding: 6px 12px;
+	border: 1px solid #333;
+	border-radius: 6px;
+	background: #202020;
+	color: #e6e4df;
+	font: inherit;
+	font-size: 14px;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button:hover {
+	border-color: #4a4a4a;
+}
+
+.button.primary {
+	padding: 9px 18px;
+	border-color: #e6e4df;
+	background: #e6e4df;
+	color: #191919;
+	font-weight: 600;
+}
+
+.button.primary:hover {
+	background: #fff;
+}

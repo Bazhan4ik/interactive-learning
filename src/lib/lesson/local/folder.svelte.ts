@@ -6,16 +6,16 @@
  * for permission on later visits unless they chose "Allow on every visit".
  *
  * The folder is either one lesson (it has a `lesson.ts`) or a folder of
- * lessons, like `src/lessons/`. A lesson `<name>` gets the id `local/<name>`.
- * Files are re-read on `refresh()`; lessons whose files didn't change keep
- * their object, so a changed lesson (and only it) re-mounts.
+ * lessons, like `src/lessons/`. A lesson's id is its folder name, like a
+ * generated lesson's. Files are re-read on `refresh()`; lessons whose files
+ * didn't change keep their object, so a changed lesson (and only it) re-mounts.
  *
- * Browser only. Construct it in a component; it does nothing on the server.
+ * One instance per page load, provided through context by the root layout. It
+ * does nothing on the server.
  */
+import { createContext } from 'svelte';
 import type { LoadedLesson } from '../registry';
 import type { LessonFiles } from './run';
-
-export const LOCAL_PREFIX = 'local/';
 
 export type FolderStatus =
 	/** No File System Access API (not Chrome/Edge, or on the server). */
@@ -78,14 +78,17 @@ async function lessonFolders(root: FileSystemDirectoryHandle): Promise<FileSyste
 
 export class LocalLessons {
 	status = $state<FolderStatus>('unsupported');
+	/** `restore()` has finished: `status` is known. */
+	restored = $state(false);
 	/** The opened folder's name. */
 	name = $state<string | null>(null);
-	/** Alphabetical; ids are `local/<folder>`. */
+	/** Alphabetical. */
 	lessons = $state.raw<LoadedLesson[]>([]);
 	/** Why the folder itself couldn't be read (a broken lesson reports in its own `error`). */
 	error = $state<string | null>(null);
 
 	#handle: FileSystemDirectoryHandle | null = null;
+	#restoring: Promise<void> | null = null;
 	/** Per lesson id: the files' sizes and dates it was built from, and the result. */
 	#built = new Map<string, { stamp: string; loaded: LoadedLesson }>();
 	#running: Promise<void> | null = null;
@@ -95,32 +98,41 @@ export class LocalLessons {
 		return typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 	}
 
-	/** Restores the folder opened on an earlier visit. Call once, after mount. */
-	async restore() {
-		if (!this.supported) return;
-		this.#handle = (await idb<FileSystemDirectoryHandle | undefined>('readonly', (s) => s.get(KEY)).catch(() => undefined)) ?? null;
-		await this.refresh();
+	/** Restores the folder opened on an earlier visit (browser only; repeated calls wait for the first). */
+	restore(): Promise<void> {
+		this.#restoring ??= (async () => {
+			if (this.supported) {
+				this.#handle = (await idb<FileSystemDirectoryHandle | undefined>('readonly', (s) => s.get(KEY)).catch(() => undefined)) ?? null;
+				await this.refresh();
+			}
+			this.restored = true;
+		})();
+		return this.#restoring;
 	}
 
-	/** Asks for a folder (needs a click). */
-	async open() {
+	/** Asks for a folder (needs a click). False if none was picked. */
+	async open(): Promise<boolean> {
 		let handle: FileSystemDirectoryHandle;
 		try {
 			handle = await window.showDirectoryPicker!({ id: 'lessons', mode: 'read' });
 		} catch (e) {
 			if (!(e instanceof DOMException && e.name === 'AbortError')) this.error = `Couldn't open the folder: ${e}`; // else cancelled
-			return;
+			return false;
 		}
 		// Not remembering it only costs picking it again next visit.
 		await idb('readwrite', (s) => s.put(handle, KEY)).catch(() => {});
 		this.#handle = handle;
 		this.#built.clear();
 		await this.refresh();
+		return true;
 	}
 
 	/** Asks Chrome to allow reading the remembered folder again (needs a click). */
 	async reconnect() {
-		if (!this.#handle) return this.open();
+		if (!this.#handle) {
+			await this.open();
+			return;
+		}
 		if ((await this.#handle.requestPermission({ mode: 'read' })) === 'granted') await this.refresh();
 	}
 
@@ -177,7 +189,7 @@ export class LocalLessons {
 	}
 
 	async #build(dir: FileSystemDirectoryHandle): Promise<LoadedLesson> {
-		const id = LOCAL_PREFIX + dir.name;
+		const id = dir.name;
 		const handles = await listFiles(dir);
 		const files = await Promise.all([...handles].map(async ([path, h]) => [path, await h.getFile()] as const));
 		const stamp = files.map(([path, f]) => `${path}:${f.size}:${f.lastModified}`).join('|');
@@ -197,3 +209,5 @@ export class LocalLessons {
 		return loaded;
 	}
 }
+
+export const [getLocalLessons, setLocalLessons] = createContext<LocalLessons>();
