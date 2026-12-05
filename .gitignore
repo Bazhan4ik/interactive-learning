@@ -9,6 +9,8 @@ node_modules
 /.svelte-kit
 /build
 
+/.impeccable
+
 # OS
 .DS_Store
 Thumbs.db
